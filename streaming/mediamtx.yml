@@ -1,0 +1,24 @@
+# Configuration keys for MediaMTX v1.22.1.
+rtsp: false
+webrtc: false
+srt: false
+moq: false
+
+rtmp: true
+rtmpEncryption: "no"
+rtmpAddress: :1935
+
+hls: true
+hlsAddress: :8888
+hlsEncryption: false
+hlsAllowOrigins: ["http://127.0.0.1:5000", "http://localhost:5000"]
+hlsAlwaysRemux: true
+hlsVariant: mpegts
+hlsSegmentDuration: 2s
+hlsSegmentCount: 7
+hlsDirectory: ""
+
+paths:
+  mystream:
+    source: publisher
+    overridePublisher: false

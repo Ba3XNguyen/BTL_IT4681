@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>IT4681 Live Streaming</title>
+  </head>
+  <body>
+    <main>
+      <h1>IT4681 Live Streaming</h1>
+      <video id="live-video" data-hls-url="{{ hls_url }}" controls playsinline></video>
+      {% if not hls_url %}
+      <p>Cần thiết lập biến môi trường <code>HLS_URL</code>.</p>
+      {% endif %}
+    </main>
+  </body>
+</html>

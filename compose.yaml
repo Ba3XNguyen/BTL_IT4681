@@ -1,0 +1,11 @@
+services:
+  mediamtx:
+    image: bluenviron/mediamtx:1.22.1
+    command: ["/mediamtx.yml"]
+    environment:
+      MTX_HLSALLOWORIGINS: "${WEB_ORIGIN:-http://127.0.0.1:5000},http://localhost:5000"
+    ports:
+      - "${BIND_IP:-127.0.0.1}:1935:1935/tcp"
+      - "${BIND_IP:-127.0.0.1}:8888:8888/tcp"
+    volumes:
+      - ./streaming/mediamtx.yml:/mediamtx.yml:ro

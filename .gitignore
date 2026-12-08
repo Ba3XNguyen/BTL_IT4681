@@ -1,0 +1,43 @@
+# Local configuration and credentials
+.env
+.env.*
+!/.env.example
+.envrc
+.aws/
+.ssh/
+.secrets/
+.netrc
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Media, packet captures and generated experiment data
+/experiments/data/
+/experiments/captures/*
+!/experiments/captures/README.md
+/experiments/results/raw/
+*.mp4
+*.m4v
+*.m4s
+*.ts
+*.flv
+*.mkv
+*.mov
+*.avi
+*.webm
+*.pcap
+*.pcapng
+*.cap
+*.pcap.*
+*.pcapng.*
+*.cap.*
+
+# Course documents stay local unless their sharing is authorized.
+/references/
