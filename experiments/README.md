@@ -12,11 +12,11 @@ Khi nguồn đang phát, mở terminal khác ở thư mục gốc và chạy:
 set -a
 . ./.env
 set +a
-python3 experiments/scripts/check-hls.py
+python3 experiments/scripts/check-hls.py --strict-ffmpeg
 timeout 15s ffprobe -v error -show_streams -of json "$HLS_URL"
 ```
 
-Smoke test kiểm tra master/media playlist, MPEG-TS, media sequence, thời lượng segment và CORS. Có thể quan sát HTTP/RTMP và chuẩn bị kịch bản trước khi TV2 hoàn thành player. Dùng endpoint `/mystream/` trên MediaMTX để phát trực tiếp khi cần, và ghi rõ trình phát dùng cho mỗi lượt. [Quy trình M1](../streaming/README.md)
+Smoke test kiểm tra master/media playlist, MPEG-TS, media sequence, thời lượng segment và CORS. Dùng chế độ mặc định khi đọc nguồn OBS. Cả hai chế độ in min/max/mean của `EXTINF` trong cửa sổ đã đọc. Có thể quan sát HTTP/RTMP và chuẩn bị kịch bản trước khi TV2 hoàn thành player. Dùng endpoint `/mystream/` trên MediaMTX để phát trực tiếp khi cần, và ghi rõ trình phát dùng cho mỗi lượt. [Quy trình M1](../streaming/README.md)
 
 ## Nghiệm thu và bàn giao M3
 

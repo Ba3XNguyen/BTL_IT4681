@@ -74,10 +74,10 @@ docker compose logs --tail=50 mediamtx
 timeout 15s ffprobe -v error -show_streams -of json "$RTMP_URL"
 curl --location --include --header "Origin: $WEB_ORIGIN" "$HLS_URL"
 timeout 15s ffprobe -v error -show_streams -of json "$HLS_URL"
-python3 experiments/scripts/check-hls.py
+python3 experiments/scripts/check-hls.py --strict-ffmpeg
 ```
 
-MediaMTX có thể redirect trước khi trả master playlist. Smoke test in `OK` và media sequence tăng khi master, media playlist, segment và CORS đều đạt. Nhấn **Ctrl+C** trong terminal publisher, rồi dùng `docker compose down` nếu đã xong. Xem [quy trình nghiệm thu độc lập, OBS và thiết bị LAN](streaming/README.md).
+MediaMTX có thể redirect trước khi trả master playlist. Smoke test kiểm tra playlist, MPEG-TS, CORS và media sequence, rồi báo min/max/mean của `EXTINF`. Cờ `--strict-ffmpeg` kiểm tra thêm profile 2 giây của nguồn tổng hợp. Với OBS, chạy `python3 experiments/scripts/check-hls.py` để kiểm tra theo RFC 8216 và nhận cảnh báo khi thời lượng lệch cấu hình. Nhấn **Ctrl+C** trong terminal publisher FFmpeg, rồi dùng `docker compose down` nếu đã xong. [Quy trình và kết quả nghiệm thu M1](streaming/README.md)
 
 ## Phát triển web trên máy riêng
 

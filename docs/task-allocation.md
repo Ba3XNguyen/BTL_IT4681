@@ -20,6 +20,7 @@ Nếu TV1 đã tạo nhánh trên remote, dùng `git switch --track origin/tv2/w
 
 - **M0 đã đạt.** Compose và cấu hình MediaMTX đã được xác thực. Skeleton Flask và hls.js cục bộ sẵn sàng.
 - **M1 tự động đã đạt trên localhost.** FFmpeg publish H.264/AAC vào `mystream`, ffprobe đọc được RTMP/HLS, master và media playlist hợp lệ, MPEG-TS có `EXTINF` 2 giây, media sequence tăng và CORS hoạt động. Đã thử phát, dừng, phát lại và dọn publisher.
-- **M1 còn xác nhận thiết bị thật.** TV1 chạy OBS với webcam/microphone và kiểm tra thiết bị khác trong LAN phát trực tiếp từ MediaMTX. Dùng [checklist OBS/LAN](../streaming/README.md#kiểm-thử-obs-studio).
+- **M1 OBS trên localhost đã đạt.** TV1 xác nhận Chrome phát hình webcam, MediaMTX nhận H.264/AAC và smoke test đã đọc luồng OBS thực. Xem [kết quả và cảnh báo về target duration](../streaming/README.md#kết-quả-m1-trên-localhost).
+- **M1 còn xác nhận thiết bị LAN.** TV1 kiểm tra hình và tiếng từ một thiết bị khác phát trực tiếp qua MediaMTX. [Checklist LAN](../streaming/README.md#kiểm-thử-từ-điện-thoại-hoặc-laptop-trong-lan)
 
-TV2 và TV3 bắt đầu ngay bằng Compose trên loopback và publisher FFmpeg trên máy riêng. TV1 đặt lịch kiểm tra OBS/LAN riêng, rồi phối hợp các buổi cần nhiều thiết bị hoặc trình phát web.
+TV2 và TV3 bắt đầu ngay bằng Compose trên loopback và publisher FFmpeg trên máy riêng. TV1 phối hợp buổi kiểm tra LAN riêng và các buổi cần nhiều thiết bị hoặc trình phát web.
