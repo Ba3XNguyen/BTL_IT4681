@@ -4,14 +4,75 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>IT4681 Live Streaming</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   </head>
   <body>
-    <main>
-      <h1>IT4681 Live Streaming</h1>
-      <video id="live-video" data-hls-url="{{ hls_url }}" controls playsinline></video>
-      {% if not hls_url %}
-      <p>Cần thiết lập biến môi trường <code>HLS_URL</code>.</p>
-      {% endif %}
+    <main class="page-shell">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">IT4681 · HLS LIVE STREAMING</p>
+          <h1>Xem livestream</h1>
+          <p class="subtitle">Phát trực tiếp từ MediaMTX qua HLS trên mạng nội bộ.</p>
+        </div>
+        <span class="live-pill"><span class="live-dot" aria-hidden="true"></span> LIVE</span>
+      </header>
+
+      <section class="player-card" aria-labelledby="player-heading">
+        <div class="player-toolbar">
+          <div>
+            <h2 id="player-heading">mystream</h2>
+            <p class="source-label">Nguồn HLS · MPEG-TS</p>
+          </div>
+          <span id="connection-badge" class="connection-badge" data-state="idle">Chưa kết nối</span>
+        </div>
+
+        <div class="video-frame">
+          <video
+            id="live-video"
+            data-hls-url="{{ hls_url }}"
+            controls
+            playsinline
+            preload="none"
+            aria-label="Video livestream mystream">
+          </video>
+          <div id="video-placeholder" class="video-placeholder" role="status" aria-live="polite">
+            <span class="placeholder-icon" aria-hidden="true">▶</span>
+            <strong id="status-message">Đang chuẩn bị trình phát...</strong>
+            <span id="status-detail">Đang kiểm tra nguồn livestream.</span>
+          </div>
+        </div>
+
+        <div class="player-footer">
+          <div class="status-copy">
+            <span class="status-indicator" aria-hidden="true"></span>
+            <div>
+              <strong id="status-label">Đang khởi tạo</strong>
+              <span id="status-help">Vui lòng chờ trong giây lát.</span>
+            </div>
+          </div>
+          <button id="retry-button" class="retry-button" type="button" hidden>Thử kết nối lại</button>
+        </div>
+
+        {% if not hls_url %}
+        <p class="config-warning" role="alert">Chưa thiết lập <code>HLS_URL</code>. Hãy kiểm tra file <code>.env</code> rồi khởi động lại Flask.</p>
+        {% endif %}
+      </section>
+
+      <section class="info-grid" aria-label="Thông tin kết nối">
+        <article class="info-card">
+          <span class="info-label">HLS endpoint</span>
+          <code id="hls-endpoint">{{ hls_url or 'Chưa cấu hình' }}</code>
+        </article>
+        <article class="info-card">
+          <span class="info-label">Trạng thái</span>
+          <span id="stream-state">Đang khởi tạo</span>
+        </article>
+      </section>
+
+      <p class="hint"><strong>Mẹo:</strong> Nếu nguồn chưa phát, hãy bật OBS hoặc FFmpeg rồi chọn “Thử kết nối lại”.</p>
     </main>
+
+    <script src="{{ url_for('static', filename='vendor/hls.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/player.js') }}"></script>
   </body>
 </html>
