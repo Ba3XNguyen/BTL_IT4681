@@ -4,18 +4,25 @@ Nhánh `tv2/web-player`. Phụ trách `web/` và sản phẩm M2. Tạo nhánh t
 
 ## Chạy độc lập
 
-Chạy MediaMTX và nguồn FFmpeg trong hai terminal theo [README gốc](../README.md). Mở terminal thứ ba tại thư mục gốc để chạy Flask:
+Chạy MediaMTX và nguồn FFmpeg trên máy riêng theo [README gốc](../README.md#chạy-thử-trên-máy-riêng). TV2 có thể dùng nguồn tổng hợp trong suốt quá trình phát triển. Mở terminal thứ ba tại thư mục gốc và [nạp `.env` theo hệ điều hành](../README.md#lấy-mã-nguồn-và-cấu-hình) trước khi chạy Flask.
+
+**Ubuntu · Bash**
 
 ```bash
-set -a
-. ./.env
-set +a
 python3 -m venv .venv
 .venv/bin/python -m pip install -r web/requirements.txt
 .venv/bin/python -m flask --app web.app run --host "$BIND_IP" --port 5000
 ```
 
-Mở `WEB_ORIGIN`. Bản nền hiển thị trang và thẻ video có `data-hls-url`. Dùng `python3 experiments/scripts/check-hls.py` khi nguồn FFmpeg đang phát để xác nhận MediaMTX trước khi gỡ lỗi trình phát.
+**Windows · PowerShell**
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r web/requirements.txt
+.\.venv\Scripts\python.exe -m flask --app web.app run --host "$env:BIND_IP" --port 5000
+```
+
+Mở `WEB_ORIGIN`. Bản nền hiển thị trang và thẻ video có `data-hls-url`. Khi nguồn FFmpeg đang phát, dùng [smoke test theo hệ điều hành](../README.md#3-xác-nhận-rtmp-và-hls) để xác nhận MediaMTX trước khi gỡ lỗi trình phát.
 
 ## Giao tiếp và phần việc
 

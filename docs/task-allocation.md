@@ -8,19 +8,17 @@
 
 ## Quy ước nhánh
 
-TV1 cung cấp URL Git nội bộ và commit nền đã duyệt trên nhánh mặc định. Từ checkout ở commit đó, mỗi người tạo đúng một nhánh theo bảng. Ví dụ cho TV2:
+TV1 cung cấp URL Git nội bộ và commit nền đã duyệt trên nhánh mặc định. Khi bắt đầu nhiệm vụ, mỗi người tự tạo nhánh theo bảng từ commit nền. Ví dụ cho TV2:
 
 ```bash
 git switch -c tv2/web-player
 ```
 
-Nếu TV1 đã tạo nhánh trên remote, dùng `git switch --track origin/tv2/web-player` từ clone mới, thay tên nhánh theo vai trò. Mỗi người làm việc trong phần sở hữu và gửi TV1 nhánh hoặc commit kèm hướng dẫn tái lập để review vào nhánh nền. Khi cần đổi URL, encoder hoặc giao thức, trao đổi với TV1 để cập nhật cấu hình mẫu, README và sơ đồ cùng lúc.
+Mỗi người làm việc trong phần sở hữu và gửi TV1 nhánh hoặc commit kèm hướng dẫn tái lập để review vào nhánh nền. Khi cần đổi URL, encoder hoặc giao thức, trao đổi với TV1 để cập nhật cấu hình mẫu, README và sơ đồ cùng lúc.
 
 ## Trạng thái lúc bàn giao
 
 - **M0 đã đạt.** Compose và cấu hình MediaMTX đã được xác thực. Skeleton Flask và hls.js cục bộ sẵn sàng.
-- **M1 tự động đã đạt trên localhost.** FFmpeg publish H.264/AAC vào `mystream`, ffprobe đọc được RTMP/HLS, master và media playlist hợp lệ, MPEG-TS có `EXTINF` 2 giây, media sequence tăng và CORS hoạt động. Đã thử phát, dừng, phát lại và dọn publisher.
-- **M1 OBS trên localhost đã đạt.** TV1 xác nhận Chrome phát hình webcam, MediaMTX nhận H.264/AAC và smoke test đã đọc luồng OBS thực. Xem [kết quả và cảnh báo về target duration](../streaming/README.md#kết-quả-m1-trên-localhost).
-- **M1 còn xác nhận thiết bị LAN.** TV1 kiểm tra hình và tiếng từ một thiết bị khác phát trực tiếp qua MediaMTX. [Checklist LAN](../streaming/README.md#kiểm-thử-từ-điện-thoại-hoặc-laptop-trong-lan)
+- **M1 đã hoàn thành.** Pipeline FFmpeg và OBS đạt trên localhost. TV1 xác nhận laptop và điện thoại phát qua MediaMTX trong LAN. Điện thoại phát được hình và tiếng, log xác nhận hai phiên từ hai địa chỉ IP. Cảnh báo `EXT-X-TARGETDURATION` là hạn chế cần theo dõi. [Biên bản nghiệm thu M1](../streaming/README.md#nghiệm-thu-m1)
 
-TV2 và TV3 bắt đầu ngay bằng Compose trên loopback và publisher FFmpeg trên máy riêng. TV1 phối hợp buổi kiểm tra LAN riêng và các buổi cần nhiều thiết bị hoặc trình phát web.
+TV2 và TV3 có thể bắt đầu bằng Compose trên loopback và publisher FFmpeg trên máy riêng. TV1 phối hợp các buổi cần nhiều thiết bị hoặc trình phát web.

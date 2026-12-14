@@ -3,7 +3,7 @@
 | Mốc | Ngày | Đầu ra và cách nghiệm thu |
 |---|---|---|
 | M0 · Nền tảng | 1 | Bộ khung, biến môi trường, Compose đã ghim và cấu hình MediaMTX hợp lệ. Có skeleton Flask, nguồn FFmpeg và hướng dẫn để mỗi thành viên tự chạy. Kiểm tra `docker compose config -q`, MediaMTX `--validate-conf` đúng phiên bản và log khởi động khi có daemon. |
-| M1 · RTMP/HLS độc lập | 2 | FFmpeg và OBS lần lượt phát `mystream`. Dùng log và ffprobe xác nhận H.264/AAC. GET playlist và segment, xác nhận sequence tiến và phát từ thiết bị LAN khi Flask tắt. |
+| M1 · RTMP/HLS độc lập | 2 | **Hoàn thành.** FFmpeg và OBS lần lượt phát `mystream`. Log và ffprobe xác nhận H.264/AAC. Playlist và segment tải được, sequence tiến, laptop và điện thoại trong LAN phát trực tiếp từ MediaMTX. [Kết quả và hạn chế theo dõi](../streaming/README.md#nghiệm-thu-m1) |
 | M2 · Tích hợp web | 3 | TV2 nối hls.js và xử lý trạng thái đang chờ, đang phát, mất luồng, phát lại. DevTools xác nhận tải trực tiếp từ MediaMTX, CORS hợp lệ và phát được hình tiếng từ thiết bị LAN. |
 | M3 · Thực nghiệm | 4–5 | Chạy ba kịch bản có số liệu thật. Xem ổn định cùng lúc trên ít nhất hai thiết bị trong 3 phút. Có log, ảnh hoặc bản ghi, thông tin cấu hình và bảng từng lượt. |
 | M4 · Báo cáo và tổng duyệt | 6–7 | Thành viên khác chạy lại từ checkout sạch. Hoàn chỉnh báo cáo, slide và demo. Cả ba thành viên có phần trình bày và thảo luận. |

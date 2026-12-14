@@ -4,17 +4,9 @@ Nhánh `tv3/experiments`. Phụ trách `experiments/` và sản phẩm M3. Tạo
 
 ## Chạy độc lập
 
-Chạy MediaMTX và nạp `.env` theo [README gốc](../README.md). Từ thư mục gốc, gọi `bash experiments/scripts/publish-test.sh`. Nguồn phát dùng hình `testsrc2` và âm `sine`, H.264/AAC 720p/25 fps, video 2.000 kbps và 50 frame/GOP. Có thể đổi đích bằng `RTMP_URL`. Nhấn **Ctrl+C** để kết thúc publisher.
+Làm theo [quy trình khởi chạy trên máy riêng](../README.md#chạy-thử-trên-máy-riêng). README gốc có lệnh phát nguồn, ffprobe và smoke test cho Bash và PowerShell. Hai cách phát cùng profile `testsrc2` và `sine`, H.264/AAC 720p/25 fps, video 2.000 kbps và 50 frame/GOP. Có thể đổi đích bằng `RTMP_URL`. Nhấn **Ctrl+C** để kết thúc publisher.
 
-Khi nguồn đang phát, mở terminal khác ở thư mục gốc và chạy:
-
-```bash
-set -a
-. ./.env
-set +a
-python3 experiments/scripts/check-hls.py --strict-ffmpeg
-timeout 15s ffprobe -v error -show_streams -of json "$HLS_URL"
-```
+Các lượt thử dùng FFmpeg có thể chạy chỉ với Compose và các terminal trên máy của TV3. Dùng [OBS](../streaming/README.md#kiểm-thử-obs-studio) khi một kịch bản cần hình và âm thanh thực từ webcam và microphone.
 
 Smoke test kiểm tra master/media playlist, MPEG-TS, media sequence, thời lượng segment và CORS. Dùng chế độ mặc định khi đọc nguồn OBS. Cả hai chế độ in min/max/mean của `EXTINF` trong cửa sổ đã đọc. Có thể quan sát HTTP/RTMP và chuẩn bị kịch bản trước khi TV2 hoàn thành player. Dùng endpoint `/mystream/` trên MediaMTX để phát trực tiếp khi cần, và ghi rõ trình phát dùng cho mỗi lượt. [Quy trình M1](../streaming/README.md)
 
