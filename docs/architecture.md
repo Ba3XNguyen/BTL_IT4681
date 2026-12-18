@@ -16,15 +16,15 @@ flowchart LR
 
 ## Hai chặng truyền thông
 
-1. **Ingest.** OBS hoặc FFmpeg thu nhận hoặc sinh tín hiệu, mã hóa H.264/AAC rồi publish theo RTMP vào `mystream`. Cấu hình thử là 1280×720, 25 fps, 2.000 kbps video và keyframe mỗi 2 giây. Hai nguồn dùng luân phiên.
-2. **Phân phối.** MediaMTX tiếp nhận media, tái đóng gói thành HLS MPEG-TS, tạo playlist trượt và phục vụ các yêu cầu HTTP. Trình duyệt tải playlist và segment trực tiếp từ MediaMTX. hls.js hoặc trình phát HLS native phối hợp với trình duyệt để đệm, giải mã và trình diễn. Flask phục vụ trang và tài nguyên tĩnh.
+1. **Ingest.** OBS hoặc FFmpeg thu nhận hoặc sinh tín hiệu, mã hóa H.264/AAC rồi publish theo RTMP vào một path cố định: `person1` đến `person5`. Cấu hình thử là 1280×720, 25 fps, 2.000 kbps video và keyframe mỗi 2 giây. Mỗi path chỉ nhận publisher đầu tiên cho tới khi người đó ngắt kết nối.
+2. **Phân phối.** MediaMTX tiếp nhận đồng thời các path đang có nguồn, tái đóng gói mỗi path thành HLS MPEG-TS, tạo playlist trượt và phục vụ các yêu cầu HTTP. Flask dựng sảnh năm kênh, trình duyệt kiểm tra playlist để hiện LIVE/OFFLINE rồi tải playlist và segment của kênh người xem chọn trực tiếp từ MediaMTX. hls.js hoặc trình phát HLS native phối hợp với trình duyệt để đệm, giải mã và trình diễn.
 
 ## Giao tiếp
 
 | Điểm kết nối | Giá trị |
 |---|---|
-| Publisher | `RTMP_URL=rtmp://<máy-chủ>:1935/mystream` |
-| Playlist HLS | `HLS_URL=http://<máy-chủ>:8888/mystream/index.m3u8` |
+| Publisher Person N | `rtmp://<máy-chủ>:1935/personN` |
+| Playlist HLS Person N | `http://<máy-chủ>:8888/personN/index.m3u8` |
 | Trang Flask | `WEB_ORIGIN=http://<máy-chủ>:5000` |
 | HTML | `<video id="live-video" data-hls-url="…">` |
 | CORS | MediaMTX cho phép origin Flask theo `.env`. Cổng khác nhau tạo ra origin khác nhau. |

@@ -26,7 +26,7 @@ Mở `WEB_ORIGIN` trên máy đang chạy stack. Để xem từ thiết bị kh�
 
 ## Giao tiếp và phần việc
 
-- Route `/` render `templates/index.html`. Player lấy URL bằng `document.querySelector('#live-video').dataset.hlsUrl`. Khi URL rỗng, trang hiện cảnh báo cấu hình `HLS_URL`. URL phải truy cập được từ máy chạy trình duyệt.
+- Route `/` render `templates/index.html`. Sảnh hiển thị các path cố định trong `STREAM_CHANNELS`; mỗi card kiểm tra playlist HLS mỗi 10 giây và liên kết tới `/?channel=personN`. Player lấy URL của kênh chọn bằng `document.querySelector('#live-video').dataset.hlsUrl`. `HLS_BASE_URL` phải truy cập được từ máy chạy trình duyệt.
 - CSS nằm trong `static/css/style.css` và JavaScript trong `static/js/player.js`. hls.js được nạp cục bộ qua `url_for('static', filename='vendor/hls.min.js')`. Player ưu tiên HLS native, sau đó dùng `Hls.isSupported()` để chạy hls.js.
 - Player hiển thị các trạng thái khởi tạo, kết nối, sẵn sàng phát, đang phát, đang đệm, mất nguồn và lỗi. Các lượt thử lại do player lên lịch có thời gian chờ lần lượt là 1, 2 và 5 giây. Nút **Thử kết nối lại** bắt đầu một lượt kết nối mới.
 - Trình duyệt lấy playlist và segment trực tiếp từ MediaMTX. Giữ `WEB_ORIGIN` khớp scheme, host và cổng trang Flask. Dùng DevTools để kiểm tra HTTP và CORS.

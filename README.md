@@ -73,8 +73,11 @@ Mặc định, các dịch vụ chỉ mở trên máy đang chạy. Cấu hình 
 |---|---|---|
 | `BIND_IP` | `127.0.0.1` | Compose publish RTMP/HLS. Flask dùng khi truyền `--host`. |
 | `WEB_ORIGIN` | `http://127.0.0.1:5000` | Compose cấu hình origin được phép ở MediaMTX. `http://localhost:5000` cũng được cho phép. |
-| `HLS_URL` | `http://127.0.0.1:8888/mystream/index.m3u8` | Flask truyền vào trang để client sử dụng. |
-| `RTMP_URL` | `rtmp://127.0.0.1:1935/mystream` | Publisher FFmpeg và kiểm thử. Dùng cùng URL khi cấu hình OBS. |
+| `HLS_BASE_URL` | `http://127.0.0.1:8888` | Flask ghép playlist HLS cho từng kênh. |
+| `RTMP_BASE_URL` | `rtmp://127.0.0.1:1935` | Địa chỉ RTMP chung để cấu hình OBS. |
+| `STREAM_CHANNELS` | `person1,person2,person3,person4,person5` | Năm kênh cố định hiện trong sảnh xem. |
+| `HLS_URL` | `http://127.0.0.1:8888/person1/index.m3u8` | Playlist kênh mặc định cho smoke test. |
+| `RTMP_URL` | `rtmp://127.0.0.1:1935/person1` | Kênh mặc định cho FFmpeg và smoke test. |
 
 Compose tự đọc `.env` ở thư mục gốc. Trong **mỗi terminal** chạy Flask, publisher hoặc lệnh kiểm thử, nạp lại các biến sau khi sửa `.env`.
 
@@ -90,7 +93,7 @@ set +a
 
 ```powershell
 Get-Content -LiteralPath .env | ForEach-Object {
-    if ($_ -match '^\s*(BIND_IP|WEB_ORIGIN|HLS_URL|RTMP_URL)\s*=\s*(.*?)\s*$') {
+    if ($_ -match '^\s*(BIND_IP|WEB_ORIGIN|HLS_BASE_URL|RTMP_BASE_URL|STREAM_CHANNELS|HLS_URL|RTMP_URL)\s*=\s*(.*?)\s*$') {
         Set-Item -Path "Env:$($Matches[1])" -Value $Matches[2]
     }
 }
@@ -145,11 +148,11 @@ $ffmpegArgs = @(
 ffmpeg @ffmpegArgs
 ```
 
-Giữ terminal mở trong lúc kiểm tra. Script phát hình thử và âm 1 kHz cho tới khi nhấn **Ctrl+C**. Mỗi thời điểm chỉ sử dụng một publisher cho `mystream`.
+Giữ terminal mở trong lúc kiểm tra. Script phát hình thử và âm 1 kHz cho tới khi nhấn **Ctrl+C**. Smoke test mặc định dùng `person1`; mỗi kênh chỉ nhận một publisher tại một thời điểm.
 
 ### 3. Xác nhận RTMP và HLS
 
-Trong terminal khác đã nạp `.env`, dùng `docker compose logs --tail=50 mediamtx` để xác nhận có publisher tại `mystream` và hai track. Chờ có segment đầu tiên, sau đó kiểm tra trong lúc nguồn vẫn phát.
+Trong terminal khác đã nạp `.env`, dùng `docker compose logs --tail=50 mediamtx` để xác nhận có publisher tại `person1` và hai track. Chờ có segment đầu tiên, sau đó kiểm tra trong lúc nguồn vẫn phát.
 
 **Ubuntu · Bash**
 
@@ -169,7 +172,7 @@ ffprobe -v error -rw_timeout 15000000 -show_streams -of json "$env:HLS_URL"
 py -3.12 experiments/scripts/check-hls.py --strict-ffmpeg
 ```
 
-Mở `http://127.0.0.1:8888/mystream/` trong trình duyệt trên máy chạy stack, bấm Play và bật tiếng để kiểm tra hình thử và âm 1 kHz. Smoke test kiểm tra playlist, MPEG-TS, CORS, media sequence và thống kê `EXTINF`. Cờ `--strict-ffmpeg` kiểm tra thêm profile 2 giây của nguồn tổng hợp. Khi dùng OBS, chạy cùng lệnh Python với chế độ mặc định. Nhấn **Ctrl+C** trong terminal publisher FFmpeg rồi dùng `docker compose down` để dừng stack khi xong. [Nghiệm thu M1](streaming/README.md#nghiệm-thu-m1) · [Xử lý lỗi](streaming/README.md#xử-lý-lỗi-thường-gặp)
+Mở `http://127.0.0.1:8888/person1/` trong trình duyệt trên máy chạy stack, bấm Play và bật tiếng để kiểm tra hình thử và âm 1 kHz. Smoke test kiểm tra playlist, MPEG-TS, CORS, media sequence và thống kê `EXTINF`. Cờ `--strict-ffmpeg` kiểm tra thêm profile 2 giây của nguồn tổng hợp. Khi dùng OBS, chạy cùng lệnh Python với chế độ mặc định. Nhấn **Ctrl+C** trong terminal publisher FFmpeg rồi dùng `docker compose down` để dừng stack khi xong. [Nghiệm thu M1](streaming/README.md#nghiệm-thu-m1) · [Xử lý lỗi](streaming/README.md#xử-lý-lỗi-thường-gặp)
 
 ## Phát triển web trên máy riêng
 
@@ -182,11 +185,14 @@ Trên Ubuntu, dùng `ip -brief -4 address`. Trên Windows, dùng `ipconfig`. L�
 ```dotenv
 BIND_IP=IP_LAN
 WEB_ORIGIN=http://IP_LAN:5000
-HLS_URL=http://IP_LAN:8888/mystream/index.m3u8
-RTMP_URL=rtmp://IP_LAN:1935/mystream
+HLS_BASE_URL=http://IP_LAN:8888
+RTMP_BASE_URL=rtmp://IP_LAN:1935
+STREAM_CHANNELS=person1,person2,person3,person4,person5
+HLS_URL=http://IP_LAN:8888/person1/index.m3u8
+RTMP_URL=rtmp://IP_LAN:1935/person1
 ```
 
-Nạp lại `.env` và chạy `docker compose up -d mediamtx`. Từ thiết bị cùng LAN, mở `http://IP_LAN:8888/mystream/`. Khi publisher chạy trên máy khác, đặt `RTMP_URL` trỏ đến IP máy chủ. Khi thử tích hợp web, khởi động lại Flask với `BIND_IP` mới và mở đúng địa chỉ ghi trong `WEB_ORIGIN`. Dùng LAN tin cậy và kiểm tra AP isolation hoặc firewall nếu thiết bị khác không kết nối được.
+Nạp lại `.env` và chạy `docker compose up -d mediamtx`. Mỗi streamer chọn **Service → Custom** trong OBS, nhập `RTMP_BASE_URL` làm Server và một Stream Key riêng: `person1`, `person2`, `person3`, `person4` hoặc `person5`. Ví dụ, Person 2 publish tới `rtmp://IP_LAN:1935/person2`. Người xem mở `WEB_ORIGIN`; sảnh web tự kiểm tra năm playlist, hiện kênh LIVE/OFFLINE và phát kênh được chọn. Khi thử tích hợp web, khởi động lại Flask với `BIND_IP` mới và mở đúng địa chỉ ghi trong `WEB_ORIGIN`. Dùng LAN tin cậy và kiểm tra AP isolation hoặc firewall nếu thiết bị khác không kết nối được.
 
 ## Tài liệu nhóm
 

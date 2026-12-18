@@ -19,6 +19,18 @@ hlsSegmentCount: 7
 hlsDirectory: ""
 
 paths:
-  mystream:
+  person1:
+    source: publisher
+    overridePublisher: false
+  person2:
+    source: publisher
+    overridePublisher: false
+  person3:
+    source: publisher
+    overridePublisher: false
+  person4:
+    source: publisher
+    overridePublisher: false
+  person5:
     source: publisher
     overridePublisher: false

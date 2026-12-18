@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -eu
 
-rtmp_url="${RTMP_URL:-rtmp://127.0.0.1:1935/mystream}"
+rtmp_url="${RTMP_URL:-rtmp://127.0.0.1:1935/person1}"
 
 case "$rtmp_url" in
     rtmp://?*) ;;

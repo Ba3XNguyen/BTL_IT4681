@@ -10,12 +10,28 @@
   const streamState = document.querySelector("#stream-state");
   const connectionBadge = document.querySelector("#connection-badge");
   const retryButton = document.querySelector("#retry-button");
+  const channelCards = document.querySelectorAll("[data-channel-card]");
   const hlsUrl = video?.dataset.hlsUrl?.trim();
   const retryDelays = [1000, 2000, 5000];
 
   let hls = null;
   let retryTimer = null;
   let retryCount = 0;
+
+  async function refreshChannelStates() {
+    await Promise.all(Array.from(channelCards, async (card) => {
+      const status = card.querySelector("[data-channel-status]");
+      try {
+        const response = await fetch(card.dataset.hlsUrl, { cache: "no-store" });
+        const isLive = response.ok;
+        status.dataset.state = isLive ? "live" : "offline";
+        status.textContent = isLive ? "Live" : "Offline";
+      } catch (_error) {
+        status.dataset.state = "offline";
+        status.textContent = "Offline";
+      }
+    }));
+  }
 
   function setState(state, label, help, detail) {
     connectionBadge.dataset.state = state;
@@ -133,7 +149,7 @@
   function startPlayer() {
     destroyPlayer();
     if (!hlsUrl) {
-      setState("error", "Thiếu URL HLS", "Kiểm tra biến môi trường HLS_URL.", "Flask chưa nhận được địa chỉ playlist.");
+      setState("error", "Thiếu URL HLS", "Kiểm tra biến môi trường HLS_BASE_URL.", "Flask chưa nhận được địa chỉ playlist.");
       return;
     }
     if (video.canPlayType("application/vnd.apple.mpegurl")) {
@@ -151,5 +167,7 @@
   });
   attachVideoEvents();
   setState("idle", "Đang khởi tạo", "Đang chuẩn bị trình phát...", "Kiểm tra khả năng phát HLS của trình duyệt.");
+  refreshChannelStates();
+  window.setInterval(refreshChannelStates, 10000);
   startPlayer();
 }());

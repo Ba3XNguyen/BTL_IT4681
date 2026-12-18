@@ -11,16 +11,46 @@
       <header class="page-header">
         <div>
           <p class="eyebrow">IT4681 · HLS LIVE STREAMING</p>
-          <h1>Xem livestream</h1>
-          <p class="subtitle">Phát trực tiếp từ MediaMTX qua HLS trên mạng nội bộ.</p>
+          <h1>Phòng livestream</h1>
+          <p class="subtitle">Chọn một kênh đang phát trên mạng nội bộ để xem qua HLS.</p>
         </div>
         <span class="live-pill"><span class="live-dot" aria-hidden="true"></span> LIVE</span>
       </header>
 
+      <section class="channel-lobby" aria-labelledby="channels-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">KÊNH ĐANG CÓ</p>
+            <h2 id="channels-heading">Chọn người bạn muốn xem</h2>
+          </div>
+          <span class="channel-count">{{ channels|length }} kênh</span>
+        </div>
+        <div class="channel-grid" role="list">
+          {% for channel in channels %}
+          <div role="listitem">
+            <a
+              class="channel-card{% if channel.id == selected_channel %} is-selected{% endif %}"
+              href="{{ url_for('index', channel=channel.id) }}"
+              data-channel-card
+              data-hls-url="{{ channel.hls_url }}"
+              {% if channel.id == selected_channel %}aria-current="page"{% endif %}>
+              <span class="channel-avatar" aria-hidden="true">{{ channel.name[0] }}</span>
+              <span class="channel-copy">
+                <strong>{{ channel.name }}</strong>
+                <span class="channel-path">/{{ channel.id }}</span>
+              </span>
+              <span class="channel-status" data-channel-status>Đang kiểm tra</span>
+            </a>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
       <section class="player-card" aria-labelledby="player-heading">
         <div class="player-toolbar">
           <div>
-            <h2 id="player-heading">mystream</h2>
+            <p class="eyebrow">ĐANG XEM</p>
+            <h2 id="player-heading">{{ selected_stream.name }}</h2>
             <p class="source-label">Nguồn HLS · MPEG-TS</p>
           </div>
           <span id="connection-badge" class="connection-badge" data-state="idle">Chưa kết nối</span>
@@ -33,7 +63,7 @@
             controls
             playsinline
             preload="none"
-            aria-label="Video livestream mystream">
+            aria-label="Video livestream {{ selected_stream.name }}">
           </video>
           <div id="video-placeholder" class="video-placeholder" role="status" aria-live="polite">
             <span class="placeholder-icon" aria-hidden="true">▶</span>
@@ -54,7 +84,7 @@
         </div>
 
         {% if not hls_url %}
-        <p class="config-warning" role="alert">Chưa thiết lập <code>HLS_URL</code>. Hãy kiểm tra file <code>.env</code> rồi khởi động lại Flask.</p>
+        <p class="config-warning" role="alert">Chưa thiết lập <code>HLS_BASE_URL</code>. Hãy kiểm tra file <code>.env</code> rồi khởi động lại Flask.</p>
         {% endif %}
       </section>
 
@@ -69,7 +99,7 @@
         </article>
       </section>
 
-      <p class="hint"><strong>Mẹo:</strong> Nếu nguồn chưa phát, hãy bật OBS hoặc FFmpeg rồi chọn “Thử kết nối lại”.</p>
+      <p class="hint"><strong>Mẹo:</strong> Mỗi streamer dùng path riêng trong OBS. Khi một kênh chưa phát, card của kênh sẽ báo Offline.</p>
     </main>
 
     <script src="{{ url_for('static', filename='vendor/hls.min.js') }}"></script>
