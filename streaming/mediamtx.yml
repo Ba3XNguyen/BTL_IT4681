@@ -1,4 +1,7 @@
 # Configuration keys for MediaMTX v1.22.1.
+# MediaMTX is the ingest server only: it accepts RTMP on 1935, one path per channel.
+# When a channel goes online it runs /transcode.sh (FFmpeg), which encodes three
+# renditions and writes HLS files to /var/www/hls. Nginx serves them on 8080.
 rtsp: false
 webrtc: false
 srt: false
@@ -8,15 +11,13 @@ rtmp: true
 rtmpEncryption: "no"
 rtmpAddress: :1935
 
-hls: true
-hlsAddress: :8888
-hlsEncryption: false
-hlsAllowOrigins: ["http://127.0.0.1:5000", "http://localhost:5000"]
-hlsAlwaysRemux: true
-hlsVariant: mpegts
-hlsSegmentDuration: 2s
-hlsSegmentCount: 7
-hlsDirectory: ""
+# HLS is produced by FFmpeg and served by Nginx, so the built-in HLS server is off.
+hls: false
+
+pathDefaults:
+  # Started when a publisher is online; MediaMTX sends SIGINT when it leaves.
+  runOnOnline: /transcode.sh
+  runOnOnlineRestart: false
 
 paths:
   person1:

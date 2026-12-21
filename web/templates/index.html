@@ -49,9 +49,9 @@
       <section class="player-card" aria-labelledby="player-heading">
         <div class="player-toolbar">
           <div>
-            <p class="eyebrow">ĐANG XEM</p>
-            <h2 id="player-heading">{{ selected_stream.name }}</h2>
-            <p class="source-label">Nguồn HLS · MPEG-TS</p>
+            <p id="player-eyebrow" class="eyebrow">ĐANG XEM TRỰC TIẾP</p>
+            <h2 id="player-heading" data-channel-name="{{ selected_stream.name }}">{{ selected_stream.name }}</h2>
+            <p id="source-label" class="source-label">Nguồn HLS · 3 mức 720p / 480p / 360p · MPEG-TS</p>
           </div>
           <span id="connection-badge" class="connection-badge" data-state="idle">Chưa kết nối</span>
         </div>
@@ -80,7 +80,10 @@
               <span id="status-help">Vui lòng chờ trong giây lát.</span>
             </div>
           </div>
-          <button id="retry-button" class="retry-button" type="button" hidden>Thử kết nối lại</button>
+          <div class="footer-actions">
+            <button id="back-to-live" class="ghost-button" type="button" hidden>Quay lại trực tiếp</button>
+            <button id="retry-button" class="retry-button" type="button" hidden>Thử kết nối lại</button>
+          </div>
         </div>
 
         {% if not hls_url %}
@@ -97,9 +100,44 @@
           <span class="info-label">Trạng thái</span>
           <span id="stream-state">Đang khởi tạo</span>
         </article>
+        <article class="info-card">
+          <label class="info-label" for="quality-select">Chất lượng (ABR)</label>
+          <div class="quality-row">
+            <select id="quality-select" disabled>
+              <option value="-1">Tự động (ABR)</option>
+            </select>
+            <span id="level-label" class="level-label">Chưa có mức nào</span>
+          </div>
+        </article>
+        <article class="info-card">
+          <span class="info-label">Số liệu trình phát</span>
+          <dl class="stats-list">
+            <div><dt>Băng thông ước tính</dt><dd id="stat-bandwidth">—</dd></div>
+            <div><dt>Cách điểm live</dt><dd id="stat-latency">—</dd></div>
+            <div><dt>Số lần đổi mức</dt><dd id="stat-switches">—</dd></div>
+            <div><dt>Buffer phía trước</dt><dd id="stat-buffer">—</dd></div>
+          </dl>
+        </article>
       </section>
 
-      <p class="hint"><strong>Mẹo:</strong> Mỗi streamer dùng path riêng trong OBS. Khi một kênh chưa phát, card của kênh sẽ báo Offline.</p>
+      <section
+        id="vod-section"
+        class="vod-card"
+        aria-labelledby="vod-heading"
+        data-vod-api-url="{{ vod_api_url }}"
+        data-vod-base-url="{{ vod_base_url }}">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">XEM LẠI (VOD)</p>
+            <h2 id="vod-heading">Các phiên đã phát của {{ selected_stream.name }}</h2>
+          </div>
+          <button id="vod-refresh" class="ghost-button" type="button">Làm mới</button>
+        </div>
+        <p id="vod-empty" class="vod-empty">Chưa có bản ghi. Khi người phát dừng, phiên vừa phát được lưu ở đây.</p>
+        <ul id="vod-list" class="vod-list"></ul>
+      </section>
+
+      <p class="hint"><strong>Mẹo:</strong> Mỗi streamer dùng path riêng trong OBS. Khi một kênh chưa phát, card của kênh sẽ báo Offline. Chọn mức chất lượng cố định hoặc giới hạn băng thông trong DevTools để thấy trình phát tự đổi mức.</p>
     </main>
 
     <script src="{{ url_for('static', filename='vendor/hls.min.js') }}"></script>

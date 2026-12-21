@@ -1,11 +1,116 @@
 services:
+  # Ingest + Encode/Segmenter: MediaMTX receives RTMP on 1935 and, for each
+  # online channel, runs FFmpeg (streaming/transcode.sh) to write 3-level HLS.
   mediamtx:
-    image: bluenviron/mediamtx:1.22.1
+    build: ./streaming
     command: ["/mediamtx.yml"]
     environment:
-      MTX_HLSALLOWORIGINS: "${WEB_ORIGIN:-http://127.0.0.1:5000},http://localhost:5000"
+      HLS_PLAYLIST: "${HLS_PLAYLIST:-event}"
+      HLS_SEGMENT_SECONDS: "${HLS_SEGMENT_SECONDS:-2}"
+      HLS_LIST_SIZE: "${HLS_LIST_SIZE:-6}"
     ports:
       - "${BIND_IP:-127.0.0.1}:1935:1935/tcp"
-      - "${BIND_IP:-127.0.0.1}:8888:8888/tcp"
     volumes:
       - ./streaming/mediamtx.yml:/mediamtx.yml:ro
+      - media:/var/www
+    # Leave time for FFmpeg to finish its playlists and for the VOD move on stop.
+    stop_grace_period: 30s
+
+  # Distribution: Nginx serves live HLS (/hls/) and recorded sessions (/vod/).
+  nginx:
+    image: nginx:1.30.9-alpine
+    environment:
+      WEB_ORIGIN: "${WEB_ORIGIN:-http://127.0.0.1:5000}"
+    ports:
+      - "${BIND_IP:-127.0.0.1}:8080:80/tcp"
+    volumes:
+      - ./streaming/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - media:/var/www:ro
+    depends_on:
+      - mediamtx
+
+  # Viewer page (Flask + hls.js) in a container, so a demo machine needs only
+  # Docker. Off by default: TV2 still runs Flask from web/ while developing.
+  # Start it with `--profile web` (page only) or `--profile demo` (page + fake camera).
+  web:
+    profiles: ["web", "demo"]
+    build: ./web
+    environment:
+      STREAM_CHANNELS: "${STREAM_CHANNELS:-person1,person2,person3,person4,person5}"
+      # Nginx runs on the same machine, so the page points the browser at the
+      # host the viewer typed (127.0.0.1, LAN IP or Tailscale name), port 8080.
+      HLS_BASE_URL: "auto"
+    ports:
+      - "${BIND_IP:-127.0.0.1}:5000:5000/tcp"
+    depends_on:
+      - nginx
+
+  # Fake camera for `--profile demo`: the same FFmpeg test pattern and 1 kHz tone
+  # as experiments/scripts/publish-test.sh, published to person1 inside the
+  # Compose network. `docker compose stop camera` ends the session (kept as VOD).
+  camera:
+    profiles: ["demo"]
+    build: ./streaming
+    entrypoint: ["ffmpeg"]
+    command:
+      - "-hide_banner"
+      - "-nostdin"
+      - "-re"
+      - "-f"
+      - "lavfi"
+      - "-i"
+      - "testsrc2=size=1280x720:rate=25"
+      - "-re"
+      - "-f"
+      - "lavfi"
+      - "-i"
+      - "sine=frequency=1000:sample_rate=48000"
+      - "-map"
+      - "0:v:0"
+      - "-map"
+      - "1:a:0"
+      - "-c:v"
+      - "libx264"
+      - "-preset"
+      - "veryfast"
+      - "-tune"
+      - "zerolatency"
+      - "-pix_fmt"
+      - "yuv420p"
+      - "-b:v"
+      - "2000k"
+      - "-maxrate"
+      - "2000k"
+      - "-bufsize"
+      - "4000k"
+      - "-x264-params"
+      - "nal-hrd=cbr"
+      - "-g"
+      - "50"
+      - "-keyint_min"
+      - "50"
+      - "-sc_threshold"
+      - "0"
+      - "-c:a"
+      - "aac"
+      - "-profile:a"
+      - "aac_low"
+      - "-b:a"
+      - "160k"
+      - "-ac"
+      - "2"
+      - "-flvflags"
+      - "no_duration_filesize"
+      - "-f"
+      - "flv"
+      - "rtmp://mediamtx:1935/person1"
+    # MediaMTX may still be starting on the first try; FFmpeg then exits with an
+    # error and Docker starts it again.
+    restart: on-failure
+    depends_on:
+      - mediamtx
+
+volumes:
+  # Shared storage: FFmpeg writes here, Nginx reads. Survives `docker compose down`;
+  # `docker compose down -v` deletes it together with every VOD recording.
+  media:

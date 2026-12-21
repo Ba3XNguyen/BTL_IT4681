@@ -1,6 +1,7 @@
 """Flask entry point for the fixed-channel LAN livestream lobby."""
 
 import os
+from urllib.parse import urlsplit
 
 from flask import Flask, abort, render_template, request
 
@@ -13,9 +14,39 @@ def configured_channels():
     return tuple(name.strip() for name in raw_channels.split(",") if name.strip())
 
 
+def hls_base_url():
+    """Base URL of the Nginx web server that serves the HLS files.
+
+    HLS_BASE_URL=auto uses the host the viewer typed to open this page, with
+    Nginx's port (HLS_PORT, default 8080). One setting then works on loopback,
+    LAN and Tailscale, as long as Nginx runs on the same machine as Flask.
+    When Nginx itself serves the page (header X-HLS-Same-Origin), the links are
+    relative: page and playlists then share whatever address the viewer used.
+    """
+    base = os.environ.get("HLS_BASE_URL", "http://127.0.0.1:8080").strip()
+    if base.lower() != "auto":
+        return base.rstrip("/")
+    if request.headers.get("X-HLS-Same-Origin") == "1":
+        return ""
+    host = urlsplit(request.host_url).hostname or "127.0.0.1"
+    if ":" in host:  # IPv6 literal
+        host = f"[{host}]"
+    return f"{request.scheme}://{host}:{os.environ.get('HLS_PORT', '8080')}"
+
+
 def hls_url(channel):
-    base_url = os.environ.get("HLS_BASE_URL", "http://127.0.0.1:8888").rstrip("/")
-    return f"{base_url}/{channel}/index.m3u8"
+    """Master playlist of the live session (three renditions) for a channel."""
+    return f"{hls_base_url()}/hls/{channel}/master.m3u8"
+
+
+def vod_api_url(channel):
+    """JSON directory listing of the recorded sessions of a channel."""
+    return f"{hls_base_url()}/api/vod/{channel}/"
+
+
+def vod_base_url(channel):
+    """Prefix of recorded sessions: <prefix><session>/master.m3u8."""
+    return f"{hls_base_url()}/vod/{channel}/"
 
 
 @app.get("/")
@@ -40,4 +71,6 @@ def index():
         selected_channel=selected_channel,
         selected_stream=selected_stream,
         hls_url=hls_url(selected_channel) if selected_channel else "",
+        vod_api_url=vod_api_url(selected_channel) if selected_channel else "",
+        vod_base_url=vod_base_url(selected_channel) if selected_channel else "",
     )

@@ -1,0 +1,73 @@
+# Web server (Distribution) for HLS: serves the files FFmpeg writes in /var/www.
+#   /hls/<channel>/master.m3u8           live session: playlists + .ts segments
+#   /vod/<channel>/<UTC time>/master.m3u8 finished sessions (VOD)
+#   /api/vod/<channel>/                   JSON list of finished sessions for Flask
+# At startup the official nginx image fills in WEB_ORIGIN below from the environment.
+
+# CORS: echo the Origin only for the Flask page (WEB_ORIGIN) and loopback :5000.
+map $http_origin $cors_origin {
+    default "";
+    "${WEB_ORIGIN}" $http_origin;
+    "~^http://(localhost|127\.0\.0\.1):5000$" $http_origin;
+}
+
+# Docker's embedded DNS. Looking "web" up per request lets Nginx start even when
+# the web container is not running (it only runs with the web or demo profile).
+resolver 127.0.0.11 valid=10s ipv6=off;
+
+server {
+    listen 80;
+    server_name _;
+    root /var/www;
+
+    # Viewer page (Flask in the web container) on the same address as the HLS
+    # files: viewers need one link, and page and playlists share one origin, so
+    # no CORS is involved. Without the web container, / shows the text below.
+    location / {
+        set $web_page http://web:5000;
+        proxy_pass $web_page;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-HLS-Same-Origin 1;
+        error_page 502 504 = @no_web_page;
+    }
+
+    location @no_web_page {
+        default_type text/plain;
+        return 200 "HLS web server: /hls/ (live), /vod/ (VOD)\n";
+    }
+
+    # Live: the playlist changes every segment, so it must not be cached.
+    location /hls/ {
+        types {
+            application/vnd.apple.mpegurl m3u8;
+            video/mp2t ts;
+        }
+        add_header Cache-Control "no-cache" always;
+        add_header Access-Control-Allow-Origin $cors_origin always;
+        add_header Vary Origin always;
+        autoindex on;
+    }
+
+    # VOD: finished sessions never change, so browsers and caches may keep them.
+    location /vod/ {
+        types {
+            application/vnd.apple.mpegurl m3u8;
+            video/mp2t ts;
+        }
+        add_header Cache-Control "public, max-age=86400" always;
+        add_header Access-Control-Allow-Origin $cors_origin always;
+        add_header Vary Origin always;
+        autoindex on;
+    }
+
+    # Directory listing of /vod/<channel>/ as JSON, read by the Flask page.
+    location /api/vod/ {
+        alias /var/www/vod/;
+        autoindex on;
+        autoindex_format json;
+        add_header Cache-Control "no-cache" always;
+        add_header Access-Control-Allow-Origin $cors_origin always;
+        add_header Vary Origin always;
+    }
+}
